@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Question 1 — AI Speaking Test — engoo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/components.css" />
+  <style>
+    /* ── Page layout ──────────────────────────────────────── */
+    .page {
+      padding-top: var(--space-xl);
+      padding-bottom: 160px;   /* room for the sticky action bar */
+      padding-left: var(--layout-page-pad-x);
+      padding-right: var(--layout-page-pad-x);
+    }
+
+    .page__inner {
+      max-width: 768px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-m);
+    }
+
+    /* ── Instruction banner ──────────────────────────────── */
+    .instruction-banner {
+      display: flex;
+      align-items: center;
+      gap: var(--space-s);
+      background-color: var(--color-blue-75);
+      color: var(--color-blue-800);
+      border-radius: var(--radius-l);
+      padding: var(--space-s) var(--space-m);
+      font-size: var(--font-size-75);
+      line-height: var(--line-height-normal);
+    }
+
+    .instruction-banner svg {
+      flex-shrink: 0;
+      color: var(--color-blue-600);
+    }
+
+    /* ── Question card ───────────────────────────────────── */
+    /* .card / .card-label base styles come from components.css */
+    .question-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .question-card .card-label {
+      color: var(--color-orange-600);
+    }
+
+    .question-text {
+      font-size: var(--font-size-300);     /* 20px */
+      font-weight: var(--font-weight-bold);
+      line-height: var(--line-height-tight);
+      color: var(--color-grey-900);
+    }
+
+    /* ── Passage card ────────────────────────────────────── */
+    .passage-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-m);
+    }
+
+    .passage-title {
+      font-size: var(--font-size-200);     /* 18px */
+      font-weight: var(--font-weight-bold);
+      line-height: var(--line-height-tight);
+      color: var(--color-grey-900);
+    }
+
+    .passage-card p:not(.passage-title) {
+      font-size: var(--font-size-75);      /* 14px */
+      line-height: var(--line-height-normal);
+      color: var(--color-grey-800);
+    }
+
+    /* ── Sticky action bar ───────────────────────────────── */
+    .action-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background-color: var(--color-white);
+      border-radius: var(--radius-xxl) var(--radius-xxl) 0 0;
+      box-shadow: var(--shadow-xl);
+      padding: var(--space-m) var(--layout-page-pad-x);
+    }
+
+    .action-bar__inner {
+      max-width: 768px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: var(--space-l);
+    }
+
+    .phase-info {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xxxs);
+      min-width: 148px;
+      flex-shrink: 0;
+    }
+
+    .phase-label {
+      font-size: var(--font-size-50);
+      font-weight: var(--font-weight-bold);
+      text-transform: uppercase;
+      line-height: var(--line-height-tight);
+      color: var(--color-grey-600);
+    }
+
+    .phase-timer {
+      font-size: var(--font-size-500);     /* 24px */
+      font-weight: var(--font-weight-bold);
+      line-height: var(--line-height-tight);
+      color: var(--color-grey-900);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .phase-timer.is-low { color: var(--color-red-600); }
+
+    .phase-bar {
+      flex: 1;
+      height: 4px;
+      background-color: var(--color-grey-75);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .phase-bar__fill {
+      height: 100%;
+      width: 100%;
+      background-color: var(--color-orange-400);
+      border-radius: var(--radius-full);
+      transition: width 1s linear;
+    }
+
+    .phase-bar__fill.is-recording { background-color: var(--color-red-400); }
+
+    .phase-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-s);
+      flex-shrink: 0;
+    }
+
+    /* Round record button */
+    .record-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-full);
+      border: none;
+      background-color: var(--color-orange-400);
+      color: var(--color-white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color var(--duration-default) var(--easing-standard);
+    }
+
+    .record-btn:hover { background-color: var(--color-orange-600); }
+
+    .record-btn.is-recording {
+      background-color: var(--color-red-400);
+      animation: pulse 1.5s var(--easing-standard) infinite;
+    }
+
+    .record-btn.is-recording:hover { background-color: var(--color-red-600); }
+
+    .record-btn:disabled {
+      background-color: var(--color-grey-200);
+      color: var(--color-grey-400);
+      cursor: not-allowed;
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0%   { box-shadow: 0 0 0 0 rgba(255, 54, 82, 0.35); }
+      70%  { box-shadow: 0 0 0 12px rgba(255, 54, 82, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 54, 82, 0); }
+    }
+
+    .record-hint {
+      font-size: var(--font-size-50);
+      color: var(--color-grey-600);
+      line-height: var(--line-height-normal);
+      max-width: 200px;
+    }
+
+    /* Recorded chip */
+    .take-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xxs);
+      height: 24px;
+      padding: 0 var(--space-xs);
+      border-radius: var(--radius-full);
+      background-color: var(--color-green-100);
+      color: var(--color-green-700);
+      font-size: var(--font-size-50);
+      font-weight: var(--font-weight-semibold);
+      line-height: var(--line-height-tight);
+      white-space: nowrap;
+    }
+
+    /* Submitted state */
+    .phase--done {
+      justify-content: center;
+      gap: var(--space-m);
+    }
+
+    .is-hidden { display: none !important; }
+
+    /* ── Responsive ──────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .action-bar__inner {
+        flex-wrap: wrap;
+        gap: var(--space-s);
+      }
+      .phase-bar { flex-basis: 100%; order: 3; }
+      .phase-actions { margin-left: auto; }
+      .record-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Session nav ────────────────────────────────────── -->
+  <nav class="session-nav" aria-label="Test session">
+    <div class="session-nav__inner">
+      <div class="session-nav__brand">
+        <a href="#" class="nav__logo">engoo</a>
+        <span class="session-nav__context">AI Speaking Test</span>
+      </div>
+      <div class="session-nav__progress">
+        <span class="session-nav__progress-text">Question 1 of 3</span>
+        <div class="progress-steps" role="img" aria-label="Question 1 of 3">
+          <span class="progress-steps__seg is-active"></span>
+          <span class="progress-steps__seg"></span>
+          <span class="progress-steps__seg"></span>
+        </div>
+      </div>
+      <a class="btn btn--s btn--secondary session-nav__exit" href="self-test-overview.html">Exit test</a>
+    </div>
+  </nav>
+
+  <!-- ── Main ───────────────────────────────────────────── -->
+  <main class="page">
+    <div class="page__inner">
+
+      <!-- Instruction -->
+      <div class="instruction-banner">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        Read the text below and answer the question.
+      </div>
+
+      <!-- Question -->
+      <section class="card question-card" aria-labelledby="question-label">
+        <p class="card-label" id="question-label">Question</p>
+        <p class="question-text">What is the main topic of the article?</p>
+      </section>
+
+      <!-- Passage -->
+      <article class="card passage-card">
+        <p class="passage-title">Killer Robot Prohibition Discussed in Geneva</p>
+        <p>International representatives started a weapons conference for 2 days to discuss the restriction of the development of "killer robots" in Geneva.</p>
+        <p>These weapons are designed to automatically select targets and kill people. It was the first time for "killer robots" to be discussed at the Convention on Certain Conventional Weapons.</p>
+        <p>Before the conference, a human-rights group representative stated that it is ethically and morally wrong to allow machines to judge a person's life or death, and observers all over the world wanted these weapons to be prohibited.</p>
+        <p>The chair of the conference, the ambassador of France, proposed that a group of experts should gather next year to discuss the weapon in terms of legal and technical matters, with the view of creating a ban.</p>
+        <p>Many of the participants at the conference expressed their support for the proposal of France. U.S. has already given its favor of using the robots for military purposes but it also expressed support for further discussions.</p>
+      </article>
+
+    </div><!-- /page__inner -->
+  </main>
+
+  <!-- ── Action bar ─────────────────────────────────────── -->
+  <div class="action-bar">
+
+    <!-- Preparation phase -->
+    <div class="action-bar__inner" id="phasePrep" aria-live="polite">
+      <div class="phase-info">
+        <p class="phase-label">Preparation time</p>
+        <p class="phase-timer" id="prepTimer">03:00</p>
+      </div>
+      <div class="phase-bar" aria-hidden="true">
+        <div class="phase-bar__fill" id="prepFill"></div>
+      </div>
+      <div class="phase-actions">
+        <button class="btn btn--m btn--secondary" id="skipBtn1" type="button">Skip</button>
+        <button class="btn btn--m btn--primary" id="readyBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+          </svg>
+          Ready to record
+        </button>
+      </div>
+    </div>
+
+    <!-- Recording phase -->
+    <div class="action-bar__inner is-hidden" id="phaseRecord" aria-live="polite">
+      <div class="phase-info">
+        <p class="phase-label">Recording time left</p>
+        <p class="phase-timer" id="recTimer">01:00</p>
+      </div>
+      <div class="phase-bar" aria-hidden="true">
+        <div class="phase-bar__fill is-recording" id="recFill"></div>
+      </div>
+      <div class="phase-actions">
+        <span class="take-chip is-hidden" id="takeChip">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <span id="takeChipText">Answer recorded</span>
+        </span>
+        <p class="record-hint" id="recordHint">Press the mic to start recording your answer.</p>
+        <button class="record-btn" id="recordBtn" type="button" aria-label="Start recording">
+          <svg id="micIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+          </svg>
+          <svg id="stopIcon" class="is-hidden" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+            <rect x="6" y="6" width="12" height="12" rx="2"/>
+          </svg>
+        </button>
+        <button class="btn btn--m btn--primary" id="submitBtn" type="button" disabled>Submit</button>
+      </div>
+    </div>
+
+    <!-- Done phase -->
+    <div class="action-bar__inner phase--done is-hidden" id="phaseDone">
+      <span class="take-chip" id="doneChip">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span id="doneChipText">Answer submitted</span>
+      </span>
+      <a class="btn btn--m btn--primary" href="test-awaiting-results.html">
+        Finish test
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"/>
+          <polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </a>
+    </div>
+
+  </div><!-- /action-bar -->
+
+  <script>
+    (function () {
+      var PREP_SECONDS = 180;   // 3-minute preparation window
+      var REC_SECONDS  = 60;    // shared recording budget — does NOT reset on re-record
+
+      var prepLeft = PREP_SECONDS;
+      var recLeft  = REC_SECONDS;
+      var recording = false;
+      var hasTake = false;
+      var takeSeconds = 0;
+      var intervalId = null;
+
+      var $ = function (id) { return document.getElementById(id); };
+
+      function fmt(s) {
+        var m = Math.floor(s / 60);
+        var sec = s % 60;
+        return (m < 10 ? '0' + m : m) + ':' + (sec < 10 ? '0' + sec : sec);
+      }
+
+      /* ── Preparation phase ── */
+      function tickPrep() {
+        prepLeft--;
+        $('prepTimer').textContent = fmt(prepLeft);
+        $('prepFill').style.width = (prepLeft / PREP_SECONDS * 100) + '%';
+        if (prepLeft <= 30) $('prepTimer').classList.add('is-low');
+        if (prepLeft <= 0) startRecordPhase();
+      }
+
+      function startRecordPhase() {
+        clearInterval(intervalId);
+        intervalId = null;
+        $('phasePrep').classList.add('is-hidden');
+        $('phaseRecord').classList.remove('is-hidden');
+        $('recTimer').textContent = fmt(recLeft);
+      }
+
+      /* ── Recording phase ── */
+      function tickRec() {
+        recLeft--;
+        takeSeconds++;
+        $('recTimer').textContent = fmt(recLeft);
+        $('recFill').style.width = (recLeft / REC_SECONDS * 100) + '%';
+        if (recLeft <= 10) $('recTimer').classList.add('is-low');
+        if (recLeft <= 0) stopRecording();
+      }
+
+      function startRecording() {
+        recording = true;
+        takeSeconds = 0;
+        hasTake = false;
+        $('takeChip').classList.add('is-hidden');
+        $('submitBtn').disabled = true;
+        $('recordBtn').classList.add('is-recording');
+        $('recordBtn').setAttribute('aria-label', 'Stop recording');
+        $('micIcon').classList.add('is-hidden');
+        $('stopIcon').classList.remove('is-hidden');
+        $('recordHint').textContent = 'Recording… press the button again to stop.';
+        intervalId = setInterval(tickRec, 1000);
+      }
+
+      function stopRecording() {
+        clearInterval(intervalId);
+        intervalId = null;
+        recording = false;
+        hasTake = true;
+        $('recordBtn').classList.remove('is-recording');
+        $('recordBtn').setAttribute('aria-label', 'Re-record answer');
+        $('micIcon').classList.remove('is-hidden');
+        $('stopIcon').classList.add('is-hidden');
+        $('takeChipText').textContent = 'Answer recorded · ' + fmt(takeSeconds);
+        $('takeChip').classList.remove('is-hidden');
+        $('submitBtn').disabled = false;
+        if (recLeft > 0) {
+          $('recordHint').textContent = 'You can re-record — ' + fmt(recLeft) + ' of recording time left.';
+        } else {
+          $('recordHint').textContent = 'Recording time is used up.';
+          $('recordBtn').disabled = true;
+        }
+      }
+
+      function finish(message) {
+        clearInterval(intervalId);
+        intervalId = null;
+        $('phasePrep').classList.add('is-hidden');
+        $('phaseRecord').classList.add('is-hidden');
+        $('doneChipText').textContent = message;
+        $('phaseDone').classList.remove('is-hidden');
+      }
+
+      /* ── Wire up ── */
+      $('readyBtn').addEventListener('click', startRecordPhase);
+      $('skipBtn1').addEventListener('click', function () { finish('Question skipped'); });
+
+      $('recordBtn').addEventListener('click', function () {
+        if (recording) { stopRecording(); }
+        else if (recLeft > 0) { startRecording(); }
+      });
+
+      $('submitBtn').addEventListener('click', function () {
+        if (hasTake) finish('Answer submitted · ' + fmt(takeSeconds));
+      });
+
+      intervalId = setInterval(tickPrep, 1000);
+    })();
+  </script>
+
+</body>
+</html>

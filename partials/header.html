@@ -1,0 +1,41 @@
+<!-- Canonical Engoo Header — copy into any page, add is-active to the relevant .nav-tab -->
+<nav class="nav" aria-label="Primary navigation">
+  <div class="nav__inner">
+    <a href="#" class="nav__logo">engoo</a>
+
+    <ul class="nav__tabs" role="list">
+      <li><a class="nav-tab" href="#">Dashboard</a></li>
+      <li><a class="nav-tab" href="#">Lessons</a></li>
+      <li><a class="nav-tab" href="#">Progress</a></li>
+      <li><a class="nav-tab" href="#">Materials</a></li>
+    </ul>
+
+    <div class="nav__actions">
+      <!-- Language globe -->
+      <button class="nav__action-btn" aria-label="Change language">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="2" y1="12" x2="22" y2="12"/>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+      </button>
+
+      <!-- Notifications -->
+      <button class="nav__action-btn" aria-label="Notifications" style="position:relative;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span style="position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--color-red-400);border-radius:50%;border:2px solid var(--color-background-beige);" aria-hidden="true"></span>
+      </button>
+
+      <!-- Account -->
+      <button class="nav__action-btn" aria-label="Account">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
